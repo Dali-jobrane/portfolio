@@ -90,11 +90,11 @@ function build() {
     paints.push({mode: 0, l: l + a.w / 2, x: X(l + a.w / 2), y: top - a.h / 2, w: a.w, h: a.h, tex: canvasTex(a, true), prog: 0, dur: .8, wait: 0, wet: 1, rough: o.rough ?? .5, zone, ...o});
   };
   const addPaper = (zone, l, y, w, h, deg, o = {}) => {
-    const s = hash(seed++), it = {zone, l, x: X(l), y, w, h, rot: rad(deg) * d, z: .004 * (++z % 40) + .006, seed: s * 7, p: 0, peel: 0, want: 0, loose: s > .45 ? .10 + .22 * s : 0,
-      corner: [s > .5 ? 1 : -1, hash(seed + 5) > .35 ? 1 : -1], crumple: .38, rag: 1, on: 1, gloss: 22, spec: .035, kind: 'poster', ...o};
+    const s = hash(seed++), it = {zone, l, x: X(l), y, w, h, rot: rad(deg) * d, z: .004 * ++z + .006, seed: s * 7, p: 0, peel: 0, want: 0, loose: s > .45 ? .10 + .22 * s : 0,
+      corner: [s > .5 ? 1 : -1, hash(seed + 5) > .35 ? 1 : -1], crumple: .33, rag: 1, on: 1, gloss: 22, spec: .035, kind: 'poster', ...o};
     it.x0 = it.x; it.y0 = it.y; it.rot0 = it.rot; papers.push(it); return it;
   };
-  const zone = (id, l0, w, camL, o = {}) => { const q = {id, l0, w, cam: camL, on: false, t: 0, ...o}; zones.push(q); return q; };
+  const zone = (id, l0, w, camL, o = {}) => { z = 0; const q = {id, l0, w, cam: camL, on: false, t: 0, ...o}; zones.push(q); return q; };
 
   /* the signature */
   const half = tall ? 3.075 : 8.6;
@@ -661,7 +661,7 @@ function drawPaper(it) {
     gl.depthMask(false); G.draw(quad); gl.depthMask(true);
   }
   const M = mat.model(x, y, z, rz, ry, rx), cur = roll[3] > 0;
-  const o = {...PAPER0, uM: M, uSize: [w, h], uRoll: roll, uFold: fold, uSeed: it.seed, uRag: it.rag, uOn: it.on * (it.gone || lift > .1 ? 0 : 1), uCrumple: it.crumple * (1 - .45 * day.night), uGloss: it.gloss, uSpec: it.spec, uWave: wave,
+  const o = {...PAPER0, uM: M, uSize: [w, h], uRoll: roll, uFold: fold, uSeed: it.seed, uRag: it.rag, uOn: it.on * (it.gone || lift > .1 ? 0 : 1), uCrumple: it.crumple * (1 - .45 * day.night) * clamp(day.sun[2] * 1.5, .7, 1), uGloss: it.gloss, uSpec: it.spec, uWave: wave,
     uArt: tex || blank, uReady: tex ? 1 : 0, uAlphaArt: it.alpha || 0, uFade: fade, uDimP: it.kind === 'label' ? 1 + .9 * day.night : 1};
   if (cur || it.gone || lift > .02 || it.alpha) { G.sets({...o, uCast: 1, uBase: it.z - .002, uCastA: (it.alpha ? .5 : .44) * fade * (1 - .4 * day.night)}); if (it.alpha && z - it.z < .05) G.set('uM', mat.model(x + off[0], y + off[1], z + .06, rz)); gl.depthMask(false); G.draw(mesh); gl.depthMask(true); }
   G.sets(o); G.draw(cur ? fine : mesh);

@@ -60,7 +60,7 @@ export const PROJECTS = [
           fr: 'Une gazelle en plein bond pour une agence de conseil qui en porte le nom, déclinée en icônes, cartes de visite, flyer et bannière.',
           ar: 'غزال في قفزة واحدة لوكالة استشارات تحمل اسمه، مطبّق على الأيقونات وبطاقات العمل والمطوية واللافتة.'},
    shots: ['ghezal-logo', 'ghezal-flyer', 'ghezal-icons', 'ghezal-cards', 'ghezal-mark', 'ghezal-banner'],
-   wide: {w: 21.6, posters: [['ghezal-cards', -1.7, -2.05, 2.6, -2], ['ghezal-logo', -1.5, 1.15, 3.5, 1.7], ['ghezal-banner', 9.0, -1.65, 2.9, 1.8], ['ghezal-flyer', 3.75, -.05, 5.5, -1.5], ['ghezal-mark', 7.5, .15, 2.1, -3], ['ghezal-icons', 8.6, 1.85, 2.75, 1.6]]},
+   wide: {w: 21.6, posters: [['ghezal-cards', -1.7, -2.05, 2.6, -2], ['ghezal-logo', -1.5, 1.15, 3.5, 1.7], ['ghezal-banner', 9.0, -2.0, 2.6, 1.8], ['ghezal-flyer', 3.75, -.05, 5.5, -1.5], ['ghezal-mark', 7.55, .12, 1.95, -3], ['ghezal-icons', 8.85, 2.1, 2.45, 1.6]]},
    tall: {w: 15.8, posters: [['ghezal-logo', 3, -2.45, 3, 1.8], ['ghezal-flyer', 8.2, .1, 6.1, -1.5], ['ghezal-icons', 13, 2, 2.8, 1.8], ['ghezal-cards', 13, -1.7, 2.7, -2]]}},
   {id: 'lavie', patch: '#d8c6a8', ink: '#17120d', url: 'https://www.behance.net/gallery/255594789/Architecture',
    title: {en: 'Lavie', fr: 'Lavie', ar: 'Lavie'},
