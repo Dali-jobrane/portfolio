@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Mohamed Ali Jobrane</title>
+<meta name="claude:search" content="Portfolio website of graphic and brand identity designer Mohamed Ali Jobrane, from Tunisia. Six branding and social media projects shown in full-colour bands with image galleries, plus services and contact. Black wall with red and white brush lettering and pasted posters. Arabic, French and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mohamed Ali Jobrane, graphic designer and brand identity designer in Tunisia. Logos, visual identities, packaging, social media and print.">
+<meta property="og:title" content="Mohamed Ali Jobrane, graphic designer">
+<meta property="og:description" content="Brands that tell stories. Logos, visual identities, packaging and social media.">
+<meta property="og:url" content="https://dali-jobrane.github.io/">
+<link rel="canonical" href="https://dali-jobrane.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://dali-jobrane.github.io/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/marker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#work" data-t="skip">Skip to the work</a>
+
+<header class="hero" id="top">
+  <canvas id="paint" aria-hidden="true"></canvas>
+  <nav class="bar">
+    <a class="mark" href="#top" aria-label="Mohamed Ali Jobrane"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M10 45 7 18l14 12L31 8l12 21 14-13-4 30M13 54c12-3 26-3 38-1"/></svg></a>
+    <div class="links">
+      <a href="#work" data-t="work">Work</a>
+      <a href="#services" data-t="services">Services</a>
+      <a href="#contact" data-t="contact">Contact</a>
+    </div>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="ar" lang="ar">عربي</button>
+      <button type="button" data-lang="fr" lang="fr">FR</button>
+      <button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+  </nav>
+
+  <h1 class="name" lang="en" dir="ltr"><span class="first">Mohamed Ali</span> <span class="last">Jobrane</span></h1>
+
+  <div class="intro">
+    <img src="img/portrait.webp" alt="Mohamed Ali Jobrane" width="400" height="400">
+    <div>
+      <p class="line" data-t="line">Brands that tell stories.</p>
+      <p class="role" data-t="role">Graphic designer and brand identity designer in Tunisia, available for freelance and full-time work.</p>
+    </div>
+  </div>
+
+  <ul class="posters" id="posters"></ul>
+  <button type="button" class="wipe" id="wipe" data-t="wipe" hidden>Clean the wall</button>
+</header>
+
+<main>
+  <div id="work"></div>
+
+  <section class="services tear" id="services">
+    <div class="wrap">
+      <h2 data-t="servicesTitle">What I can design for you</h2>
+      <ul id="serviceList"></ul>
+      <p class="tools" data-t="tools">I work in Photoshop, Illustrator and After Effects.</p>
+    </div>
+  </section>
+
+  <section class="contact tear" id="contact">
+    <div class="wrap">
+      <h2 data-t="contactTitle">Tell me about your brand</h2>
+      <p data-t="contactText">Send me the name, what you sell and what you need. I am open to freelance projects and full-time positions.</p>
+      <div class="ways" id="ways"></div>
+      <footer><span lang="en" dir="ltr">© 2026 Mohamed Ali Jobrane</span> <a href="#top" data-t="up">Back to the top</a></footer>
+    </div>
+  </section>
+</main>
+
+<dialog id="box">
+  <img id="boxImg" alt="">
+  <div class="boxbar">
+    <button type="button" id="prev" data-t="prev">Previous</button>
+    <span id="count"></span>
+    <button type="button" id="next" data-t="next">Next</button>
+    <button type="button" id="close" data-t="close">Close</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
