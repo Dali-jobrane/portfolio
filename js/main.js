@@ -74,6 +74,7 @@ function hints(cam, zone) {
   let s = '';
   if (zone.id === 'home' && zone.t > 3.4 && cam.l < 1.2) s = mouse && hinted % 14 > 7 ? t.paintHint : t.walk;
   else if (zone.project && !opened && zone.t > 1.2) s = t.open;
+  if (wall.metrics.tall && !$('clean').hidden) s = '';
   hinted += 1 / 60;
   if (s && h.dataset.s !== s) { if (h.classList.contains('on')) { h.classList.remove('on'); return void (h.dataset.wait = 30); } if (+h.dataset.wait > 0) { h.dataset.wait--; return; } h.dataset.s = s; h.textContent = s; }
   h.classList.toggle('on', !!s && h.dataset.s === s);

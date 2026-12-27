@@ -70,7 +70,9 @@ html.held #wall,html.painting #wall{touch-action:none}
 #view{position:fixed;inset:0;z-index:5;pointer-events:none;color:#f6f3ec}
 #view button,#view a{pointer-events:auto}
 #view>*{opacity:0;transition:opacity .35s}
-#view.on>*{opacity:1}
+#view.on>*,#view.on::before,#view.on::after{opacity:1}
+#view::before,#view::after{content:"";position:absolute;inset:0 0 auto 0;height:90px;background:linear-gradient(#0a090ab0,#0a090a00);opacity:0;transition:opacity .35s;z-index:-1}
+#view::after{inset:auto 0 0 0;height:150px;background:linear-gradient(#0a090a00,#0a090ad0)}
 #viewClose{position:absolute;inset-inline-end:var(--gut);top:calc(14px + var(--safe));display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px;text-shadow:0 0 8px #000}
 #viewClose svg{width:26px;height:26px}
 #viewBar{position:absolute;inset:auto 0 calc(14px + env(safe-area-inset-bottom,0px)) 0;margin:auto;width:min(620px,calc(100vw - 28px));display:flex;align-items:center;justify-content:space-between;gap:14px}

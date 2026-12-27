@@ -204,20 +204,20 @@ function build() {
   for (let a = -half + 1, i = 0; a < l; a += tall ? 11 : 17, i++) palms.push({x: X(a + hash(i) * 5) * 1.35, s: 7.5 + hash(i + 9) * 3, f: i % 2, r: hash(i + 3)});
   const lampArt = art.lamp(S); T.lamp = canvasTex(lampArt, true); T.lampW = lampArt.w; T.lampH = lampArt.h;
   setBrand(brand.name, brand.style, true);
-  $('track').style.height = Math.round(len / V.u + innerHeight) + 'px';
+  run = len / V.u; $('track').style.height = Math.round(run + V.H) + 'px';
   paints.forEach(p => { if (p.url) file(p.url, {srgb: false}); });
 }
 
 /* ------------------------------------------------------------------ the walk */
-const span = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
-const where = () => clamp(scrollY / span()) * len;
+let run = 1;                           /* length of the walk in pixels of scroll; stays put when a phone hides its address bar */
+const where = () => clamp(scrollY / run) * len;
 let glide = null;
 export function goto(id, instant) {
   const q = zones.find(z => z.id === id); if (!q) return;
   walkTo(q.cam, instant);
 }
 function walkTo(l, instant) {
-  const to = clamp(l / len) * span();
+  const to = clamp(l / len) * run;
   if (instant || calm) { glide = null; scrollTo(0, to); cam.l = where(); cam.v = 0; return; }
   const from = scrollY, dist = Math.abs(to - from);
   glide = {from, to, t: 0, dur: clamp(dist / 3600, .7, 2.6)};
@@ -489,7 +489,7 @@ function hands() {
     if (e.button) return;
     touchy = e.pointerType !== 'mouse'; sound.wake(); glide = null; swipe = 0;
     pts.set(e.pointerId, [e.clientX, e.clientY]);
-    down = {x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, at: performance.now(), moved: false, id: e.pointerId, vx: 0};
+    down = {x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, at: e.timeStamp, moved: false, id: e.pointerId, vx: 0};
     if (view.on) {
       try { c.setPointerCapture(e.pointerId); } catch {}
       if (pts.size === 2) { const [a, b] = [...pts.values()]; down.pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: view.zoom}; down.moved = true; if (view.tear) view.tear.held = false; }
@@ -512,7 +512,7 @@ function hands() {
     const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 7) down.moved = true;
     if (view.on) {
       if (view.phase !== 'idle') return;
-      if (down.pinch && pts.size === 2) { const [a, b] = [...pts.values()]; view.wz = view.zoom = clamp(down.pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / down.pinch.d, 1, 5); limit(); return; }
+      if (down.pinch && pts.size === 2) { const [a, b] = [...pts.values()]; view.wz = view.zoom = clamp(down.pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / down.pinch.d, 1, 3.4); limit(); return; }
       if (down.pinch) return;
       if (view.wz > 1.05) { view.wx = down.px + dx * V.u; view.wy = down.py - dy * V.u; limit(); return; }
       if (!down.moved || view.paste || view.tear?.auto) return;
@@ -529,7 +529,7 @@ function hands() {
   });
   const up = e => {
     pts.delete(e.pointerId); if (!down || (down.id !== e.pointerId && !down.pinch)) return;
-    const k = down, quick = performance.now() - k.at < 450; if (k.pinch && pts.size) return;
+    const k = down, quick = e.timeStamp - k.at < 450; if (k.pinch && pts.size) return;
     down = null;
     if (view.on) {
       if (e.type === 'pointercancel') { if (view.tear) view.tear.held = false; return; }
@@ -551,7 +551,7 @@ function hands() {
   c.addEventListener('pointerleave', () => { if (!down) { hover = null; cam.tx = cam.ty = 0; } });
   addEventListener('wheel', e => {
     glide = null; swipe = 0;
-    if (view.on) { e.preventDefault(); if (view.phase !== 'idle' || view.tear || view.paste) return; zoomAt(e.clientX, e.clientY, clamp(view.wz * Math.exp(-e.deltaY * .0022), 1, 5)); return; }
+    if (view.on) { e.preventDefault(); if (view.phase !== 'idle' || view.tear || view.paste) return; zoomAt(e.clientX, e.clientY, clamp(view.wz * Math.exp(-e.deltaY * .0022), 1, 3.4)); return; }
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); scrollBy(0, e.deltaX * V.dir); }
   }, {passive: false});
   addEventListener('touchstart', () => { glide = null; }, {passive: true});
@@ -822,10 +822,11 @@ function loop(now) {
   step(dt); render(); ui.frame?.(day, cam, nearest());
 }
 function resize(force) {
+  force = force === true;
   const w = V.W, h = V.H, a = V.tall, c = $('wall');
   if (!force && Math.abs(c.clientWidth - w) < 2 && Math.abs(c.clientHeight - h) < 2) return;
   const at = cam.l / len, q = quality; measure();
-  if (force === true && V.W === w && V.H === h && V.tall === a) return;   /* only the resolution changed */
+  if (force && V.W === w && V.H === h && V.tall === a) return;   /* only the resolution changed */
   rebuild(at);
 }
 function rebuild(at) {
@@ -862,11 +863,11 @@ export async function start(l, hooks) {
   build(); cam.l = 0; day = daylight(0); hands();
   ui.built?.();
   await Promise.race([Promise.all(['t/jobrane.webp', 't/mohamed.webp', 't/crown.webp', 't/palm.webp'].map(k => files.get(k)?.p)), new Promise(r => setTimeout(r, 5000))]);
-  addEventListener('resize', () => resize());
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 130); });
   addEventListener('scroll', () => { loop.moved = clock; }, {passive: true});
   addEventListener('pointermove', () => { loop.moved = clock; }, {passive: true});
   $('wall').addEventListener('webglcontextlost', e => { e.preventDefault(); }); $('wall').addEventListener('webglcontextrestored', () => location.reload());
-  started = true;
+  started = true; zones[0].t = calm ? 9 : -.4;
   const api = {step, render, cam, V, zones: () => zones, papers: () => papers, view, goto, walkTo, openShot, closeShot, next, prev, files, day: () => day, setQuality: q => { quality = q; measure(); }, ribbon, strokeStart, strokeMove, strokeEnd, setBrand, ui, lampList: () => lamps, cat, act};
   if (/[?&]debug/.test(location.search)) { window.WALL = api; return true; }
   last = performance.now(); requestAnimationFrame(loop);
