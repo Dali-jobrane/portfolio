@@ -648,7 +648,7 @@ function drawPaper(it) {
   } else if (it.peel > .012) {
     const c = it.corner, n = Math.hypot(h, w), d = [c[0] * h / n * .85 + c[0] * .15, c[1] * w / n * .85 + c[1] * .15], m = Math.hypot(...d); d[0] /= m; d[1] /= m;
     if (it.hang) { d[0] = 0; d[1] = -1; roll = [0, -1, h / 2 - h * .8, h * lerp(3, .8, clamp(it.peel / h * 2.2))]; }
-    else roll = [d[0], d[1], Math.abs(d[0]) * w / 2 + Math.abs(d[1]) * h / 2 - it.peel, .16 + it.peel * .34];
+    else roll = [d[0], d[1], Math.abs(d[0]) * w / 2 + Math.abs(d[1]) * h / 2 - it.peel, .13 + it.peel * .19];
   }
   if (it.hang && !it.gone && it.p >= 1 && it.peel <= .012) roll = [0, -1, h / 2 - h * .8, h * (3.4 + Math.sin(clock * 1.6 + it.seed * 6) * .9)];
   z += lift;
@@ -765,7 +765,7 @@ function renderView(proj) {
   if (!q) {
     flatShadow(c.w, c.h, 0, vy, .55);
     const corner = view.zoom > 1.05 ? 0 : (view.paste ? 0 : view.dog * Math.min(c.h, c.w, 6)), sd = V.dir, n = [sd * .76, .65];
-    const m = {uRoll: [n[0], n[1], Math.abs(n[0]) * c.w / 2 + n[1] * c.h / 2 - corner, .12 + corner * .26]};
+    const m = {uRoll: [n[0], n[1], Math.abs(n[0]) * c.w / 2 + n[1] * c.h / 2 - corner, .055 + corner * .10]};
     if (corner > .01) cast(() => { viewPaper(c, {}, {...m, uCast: 1, uBase: 0, uCastA: .5}); G.draw(fine); });
     viewPaper(c, {}, m); G.draw(fine);
   } else {
@@ -799,7 +799,8 @@ function renderView(proj) {
 const hoverCorner = () => !touchy && view.cur && Math.abs(cam.tx * V.wU / 2 - V.dir * view.cur.w / 2) < 2 && Math.abs(cam.ty * V.hU / 2 - viewY() - view.cur.h / 2) < 2;
 
 /* ------------------------------------------------------------------ start */
-let last = 0, slow = 0, frames = 0, idle = 0;
+let last = 0, slow = 16, frames = 0, idle = 0;
+const adapt = {was: 0, from: 1, tries: 0};
 function loop(now) {
   requestAnimationFrame(loop);
   if (document.hidden || gl.isContextLost()) { last = now; return; }
@@ -809,8 +810,14 @@ function loop(now) {
   idle = busy ? 0 : idle + 1;
   if (idle > 20 && idle % 2) return;
   const real = now - last; last = now;
-  if (busy && real < 120 && clock > 1.5) { /* step the resolution down if the machine struggles */
-    slow = lerp(slow, real, .06); if (++frames > 90 && slow > 27 && quality > .5) { quality = Math.max(.5, quality * .8); frames = 0; slow = 16; resize(true); }
+  /* step the resolution down if the graphics card struggles, and back up if that was not the reason */
+  if (busy && real < 400 && clock > 1.5 && adapt.tries < 5) {
+    slow = lerp(slow, Math.min(real, 120), .06);
+    if (++frames > 80) {
+      if (adapt.was && slow > adapt.was * .93) { quality = adapt.from; adapt.tries = 9; frames = 0; resize(true); }
+      else if (slow > 26 && quality > .5) { adapt.was = slow; adapt.from = quality; adapt.tries++; quality = Math.max(.5, quality * .78); frames = 0; resize(true); }
+      else { adapt.was = 0; frames = 40; }
+    }
   }
   step(dt); render(); ui.frame?.(day, cam, nearest());
 }
