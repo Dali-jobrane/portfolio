@@ -22,3 +22,10 @@ To change a contact, edit `CONTACT` at the top of `js/data.js`. A filled value a
 To add a poster: put the picture in `p/` (up to 1800 px) and a copy in `p/s/` (up to 760 px), add its width divided by height to `RATIO`, then name it in the project's `shots`. Add it to `wide.posters` and `tall.posters` to paste it on the wall too.
 
 Browsers without WebGL, search engines and screen readers get the same content as a plain page. `?flat` shows it.
+
+## The cat's tour
+
+`js/tour.js` asks the visitor at the door (once per visit), then walks the cat along the wall. Add `?tour` to the address to see the question again.
+
+- What it says is in `TOUR` at the end of `js/data.js`, with the length of each recording in seconds.
+- The voice is in `v/` (`language-stop.mp3`). It is an AI voice, made with Supertonic 3 and raised in pitch. Changing a sentence changes the bubble only: the recording has to be made again.

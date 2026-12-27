@@ -1,6 +1,7 @@
 import * as wall from './wall.js';
 import {CONTACT, PROJECTS, SERVICES, TEXT, RATIO} from './data.js';
 import {sound} from './sound.js';
+import * as tour from './tour.js';
 
 const $ = id => document.getElementById(id), root = document.documentElement, body = document.body;
 const all = (s, f) => document.querySelectorAll(s).forEach(f);
@@ -67,12 +68,12 @@ function frame(day, cam, zone) {
   }
   const r = wall.list().find(i => i === ringed);
   if (r) { const b = wall.rectOf(r); $('ring').style.cssText = `opacity:1;transform:translate(${b.x}px,${b.y}px);width:${b.w}px;height:${b.h}px`; }
-  hints(cam, zone);
+  hints(cam, zone); tour.tick();
 }
 function hints(cam, zone) {
   const h = $('hint'), t = TEXT[lang];
   let s = '';
-  if (zone.id === 'home' && zone.t > 3.4 && cam.l < 1.2) s = mouse && hinted % 14 > 7 ? t.paintHint : t.walk;
+  if (tour.touring() !== 'off' || !$('ask').hidden) s = ''; else if (zone.id === 'home' && zone.t > 3.4 && cam.l < 1.2) s = mouse && hinted % 14 > 7 ? t.paintHint : t.walk;
   else if (zone.project && !opened && zone.t > 1.2) s = t.open;
   if (wall.metrics.tall && !$('clean').hidden) s = '';
   hinted += 1 / 60;
@@ -93,12 +94,12 @@ function viewUI(v, what) {
   if (what === 'close' || what === 'tear' || what === 'grab') $('toast').classList.remove('on');
   if (what === 'close') { el.classList.remove('on'); if (history.state?.poster) history.back(); }
   if (what === 'closed') { el.hidden = true; root.classList.remove('held'); body.classList.remove('viewing'); if (before && before !== body) before.focus({preventScroll: true}); }
-  if (what === 'tear') { tornOnce = true; try { sessionStorage.setItem('torn', 1); } catch {} }
+  if (what === 'tear') { if (tour.touring() !== 'on') tornOnce = true; try { sessionStorage.setItem('torn', 1); } catch {} }
   const c = what === 'tear' ? v.under : what === 'paste' ? v.paste.s : v.cur;
   if (c && what !== 'grab') {
     $('viewTitle').textContent = c.o.p.title[lang].replace('\n', ' '); $('viewCount').textContent = `${c.o.i + 1} / ${c.o.p.shots.length}`; $('viewLink').href = c.o.p.url;
   }
-  if (what === 'show') { if (!tornOnce) toast(t.tear, 3600); else if (!zoomTold) { zoomTold = true; toast(t.zoom, 3200); } }
+  if (what === 'show' && tour.touring() !== 'on') { if (!tornOnce) toast(t.tear, 3600); else if (!zoomTold) { zoomTold = true; toast(t.zoom, 3200); } }
 }
 addEventListener('popstate', () => { if (wall.viewer.on) wall.closeShot(); });
 $('viewClose').onclick = () => wall.closeShot();
@@ -127,7 +128,7 @@ $('mute').onclick = e => { const v = sound.toggle(); e.currentTarget.setAttribut
 all('[data-lang]', b => { b.onclick = () => {
   if (b.dataset.lang === lang) return;
   lang = b.dataset.lang; try { localStorage.setItem('lang', lang); } catch {}
-  words(); if (live) { wall.setLang(lang); measureSky(); }
+  words(); if (live) { wall.setLang(lang); measureSky(); tour.speak(lang); }
 }; });
 
 /* ---- the way along the wall ---- */
@@ -164,4 +165,5 @@ form.onsubmit = e => {
   const id = location.hash.slice(1); if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (id && id !== 'home') wall.goto(id === 'work' ? PROJECTS[0].id : id, true);
   body.classList.remove('boot'); setTimeout(() => $('boot').remove(), 900);
+  tour.init(lang);
 })();

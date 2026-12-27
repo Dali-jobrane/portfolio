@@ -210,17 +210,17 @@ function build() {
 
 /* ------------------------------------------------------------------ the walk */
 let run = 1;                           /* length of the walk in pixels of scroll; stays put when a phone hides its address bar */
-const where = () => clamp(scrollY / run) * len;
+export const where = () => clamp(scrollY / run) * len;
 let glide = null;
 export function goto(id, instant) {
   const q = zones.find(z => z.id === id); if (!q) return;
   walkTo(q.cam, instant);
 }
-function walkTo(l, instant) {
+export function walkTo(l, instant, dur) {
   const to = clamp(l / len) * run;
   if (instant || calm) { glide = null; scrollTo(0, to); cam.l = where(); cam.v = 0; return; }
   const from = scrollY, dist = Math.abs(to - from);
-  glide = {from, to, t: 0, dur: clamp(dist / 3600, .7, 2.6)};
+  glide = {from, to, t: 0, dur: dur || clamp(dist / 3600, .7, 2.6)};
 }
 const nearest = () => { let b = zones[0]; for (const z of zones) if (cam.l >= z.l0 - .2 * V.wU) b = z; return b; };
 
@@ -306,11 +306,11 @@ export function setBrand(name, style, quiet) {
 }
 
 /* ------------------------------------------------------------------ the painted cat walks along */
-const cat = {kind: 'cat', l: 0, face: 1, s: 0, ph: 0, run: 0, v: 0, on: false, go: false, hop: 0, y: 0, at: -1, blink: 0, next: 2, w: 1, h: 1, c: null, tex: null};
+const cat = {kind: 'cat', l: 0, face: 1, s: 0, ph: 0, run: 0, v: 0, on: false, go: false, hop: 0, y: 0, at: -1, blink: 0, next: 2, w: 1, h: 1, tour: false, big: 1, talk: 0, paw: 0, pawTo: 0, c: null, tex: null};
 function catStep(dt) {
-  if (calm || !zones[0].on || (zones[0].t < 4.4 && cam.l < 1)) return;
-  const q = cat, hw = V.wU / 2; q.h = V.tall ? 1.42 : 1.36; q.w = q.h * 400 / 220;
-  const goal = clamp(cam.l + V.wU * (V.tall ? .33 : .345), -hw * .5, len + V.wU * .36);
+  if (calm || !zones[0].on || (zones[0].t < 4.4 && cam.l < 1 && !cat.tour)) return;
+  const q = cat, hw = V.wU / 2; q.big = damp(q.big, q.tour ? (V.tall ? 1.38 : 1.62) : 1, 4, dt); q.paw = damp(q.paw, q.s > .9 ? q.pawTo : 0, 9, dt); q.h = (V.tall ? 1.42 : 1.36) * q.big; q.w = q.h * 400 / 220;
+  const goal = clamp(cam.l + V.wU * (V.tall ? (q.tour ? .25 : .33) : .345), -hw * .5, len + V.wU * .36);
   if (!q.on) { q.on = true; q.l = cam.l - hw - 1.4; q.go = true; }
   let d = goal - q.l;
   if (Math.abs(q.l - cam.l) > hw + 2.2) { q.l = cam.l - Math.sign(d) * (hw + 1.4); d = goal - q.l; q.go = true; }
@@ -323,18 +323,24 @@ function catStep(dt) {
   if (q.hop) { q.hop += dt / .62; q.y = Math.sin(Math.min(1, q.hop) * Math.PI) * 1.15; q.ph += dt * .7; if (q.hop >= 1) { q.hop = 0; q.y = 0; sound.slap(.22); } }
   if (clock > q.next) { q.next = clock + 1.6 + Math.random() * 4; q.b0 = clock; } q.blink = Math.max(0, 1 - Math.abs(clock - (q.b0 || -9) - .07) / .07);
 }
-function catDraw() { /* repainted fourteen times a second, like a film painted on a wall */
+function catDraw(front) { /* repainted fourteen times a second, like a film painted on a wall */
   const q = cat; if (!q.on || Math.abs(q.l - cam.l) > V.wU / 2 + 1.6) return;
-  if (!q.c) { q.c = document.createElement('canvas'); q.c.width = 400; q.c.height = 220; }
+  if (!q.c) { q.c = document.createElement('canvas'); q.c.width = 640; q.c.height = 352; }
   const x = q.l * V.dir, y = V.bottom + .05 + q.y + q.h / 2;
   if (clock - q.at > .07 || q.at < 0) {
-    q.at = clock; const p = touchy ? [cam.v * 6, 0] : [cam.tx, cam.ty], eye = [x / 1, y + q.h * .3], m = touchy ? eye : ray((p[0] + 1) / 2 * V.W, (1 - p[1]) / 2 * V.H);
-    drawCat(q.c.getContext('2d'), 400, 220, {s: q.s, ph: q.ph % 1, run: q.hop ? 1 : q.run, t: clock, look: [clamp((m[0] - eye[0]) / 3, -1, 1), clamp((m[1] - eye[1]) / 3, -1, 1)], blink: q.blink, face: q.face * V.dir, night: day.night});
+    q.at = clock; const p = touchy ? [cam.v * 6, 0] : [cam.tx, cam.ty], eye = [x / 1, y + q.h * .3], m = touchy || q.tour ? eye : ray((p[0] + 1) / 2 * V.W, (1 - p[1]) / 2 * V.H);
+    drawCat(q.c.getContext('2d'), 640, 352, {talk: q.talk, paw: q.paw, s: q.s, ph: q.ph % 1, run: q.hop ? 1 : q.run, t: clock, look: [clamp((m[0] - eye[0]) / 3, -1, 1), clamp((m[1] - eye[1]) / 3, -1, 1)], blink: q.blink, face: q.face * V.dir, night: day.night});
     q.tex = G.texture(q.c, {srgb: false, premul: true, old: q.tex});
   }
   G.sets({uBox: [x, y, q.w, q.h], uZ: .185, uRot: q.hop ? .16 * Math.cos(q.hop * Math.PI) * q.face * V.dir : 0, uArt: q.tex, uMode: 0, uC: [1, 1, 1], uProg: 1, uWet: 0, uDir: 1, uRough: .16, uGlow: day.night * .85});
-  gl.depthMask(false); G.draw(quad); gl.depthMask(true);
+  gl.depthMask(false); if (front) gl.disable(gl.DEPTH_TEST); G.draw(quad); if (front) gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
 }
+/* what the tour needs to know about its guide */
+export const guide = cat;
+export function catHead() { const f = cat.face * V.dir, a = mat.xyz(cam.vp, cat.l * V.dir + f * cat.h * .3 * cat.s, V.bottom + .05 + cat.y + cat.h * .97, .185); return {x: (a[0] + 1) / 2 * V.W, y: (1 - a[1]) / 2 * V.H, there: cat.on && Math.abs(cat.l - cam.l) < V.wU / 2}; }
+export function setTour(on) { cat.tour = on; }
+export const stay = () => { glide = null; swipe = 0; };
+export const jump = () => { if (!cat.hop) { cat.hop = .001; sound.slap(.12); } };
 
 /* ------------------------------------------------------------------ picking */
 function ray(px, py) { /* page pixels to the wall plane */
@@ -364,15 +370,15 @@ export const viewer = view;
 const ORDER = PROJECTS.flatMap(p => p.shots.map((s, i) => ({s, p, i})));
 const COIL = .014, tube = l => Math.sqrt(.006 + 2 * COIL * Math.max(l, 0));
 function sheetOf(i) {
-  const o = ORDER[(i + ORDER.length) % ORDER.length], r = RATIO[o.s], mw = V.wU * (V.tall ? .93 : .80), mh = V.Hs * V.u * (V.tall ? .66 : .765);
+  const o = ORDER[(i + ORDER.length) % ORDER.length], r = RATIO[o.s], mw = V.wU * (V.tall ? .93 : view.small ? .54 : .80), mh = V.Hs * V.u * (V.tall ? (view.small ? .47 : .66) : view.small ? .72 : .765);
   const h = Math.min(mh, mw / r);
   return {i: (i + ORDER.length) % ORDER.length, o, w: h * r, h, seed: hash(i + 11) * 6, dim: 1, rot: 0, x: 0, y: 0, big: big(o.s), low: small(o.s)};
 }
-const viewY = () => V.hU / 2 - V.Hs * V.u * (V.tall ? .485 : .475);
+const viewY = () => V.hU / 2 - V.Hs * V.u * (V.tall ? (view.small ? .365 : .485) : .475);
 export function openShot(i, it) {
   if (view.on) return;
   if (stroke) strokeEnd();
-  view.on = true; view.phase = 'open'; view.t = 0; view.zoom = view.wz = 1; view.px = view.py = view.wx = view.wy = 0; view.tear = view.paste = null; view.under = null;
+  view.small = cat.tour; view.on = true; view.phase = 'open'; view.t = 0; view.zoom = view.wz = 1; view.px = view.py = view.wx = view.wy = 0; view.tear = view.paste = null; view.under = null;
   view.cur = sheetOf(i); view.from = it ? place(it) : {x: 0, y: -V.hU * .7, w: view.cur.w * .4, rot: .1};
   view.item = it; if (it) it.taken = true;
   big(ORDER[(i + 1) % ORDER.length].s); sound.roll(.5, .5); ui.view?.(view, 'open');
@@ -729,7 +735,7 @@ function render() {
   for (const q of lamps) if (Math.abs(q.x - cam.x) < wU / 2 + 3) { G.sets({uBox: [q.x, q.y + .35, T.lampW, T.lampH], uZ: 1.05, uRot: 0, uArt: T.lamp, uGlow: day.night * flick}); G.draw(quad); }
   if (day.night > .02) { G.use('glow'); gl.disable(gl.DEPTH_TEST); G.sets({uVP: cam.vp, uZ: 1.1, uRot: 0, uC: [1, .72, .36], uA: .62 * day.night * flick}); for (const q of lamps) if (Math.abs(q.x - cam.x) < wU / 2 + 5) { G.set('uBox', [q.x, q.y - .05, 7, 5.2]); G.draw(quad); } gl.enable(gl.DEPTH_TEST); }
 
-  if (view.k > .004 || view.on) renderView(proj);
+  if (view.k > .004 || view.on) { renderView(proj); if (view.small && cat.on) { begin('paint'); catDraw(true); } }
 }
 
 function viewPaper(s, o = {}, m = {}) {
@@ -806,7 +812,7 @@ function loop(now) {
   if (document.hidden || gl.isContextLost()) { last = now; return; }
   const dt = Math.min(.05, (now - last) / 1000 || .016);
   /* a quiet wall runs at half speed to spare the battery */
-  const busy = down || view.on || glide || swipe || stroke || drips.length || Math.abs(cam.v) > .002 || cat.v > 0 || cat.hop || papers.some(p => p.start && p.p < 1 || p.gone) || paints.some(p => p.zone.on && p.prog < 1) || patches.some(p => p.zone.on && p.prog < 1) || clock - (loop.moved || 0) < 1.2;
+  const busy = cat.tour || down || view.on || glide || swipe || stroke || drips.length || Math.abs(cam.v) > .002 || cat.v > 0 || cat.hop || papers.some(p => p.start && p.p < 1 || p.gone) || paints.some(p => p.zone.on && p.prog < 1) || patches.some(p => p.zone.on && p.prog < 1) || clock - (loop.moved || 0) < 1.2;
   idle = busy ? 0 : idle + 1;
   if (idle > 20 && idle % 2) return;
   const real = now - last; last = now;

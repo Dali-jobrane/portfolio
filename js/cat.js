@@ -30,7 +30,7 @@ function joint(a, b, l1, l2, side) { /* knee between hip a and paw b */
 }
 
 /* s: 0 walking .. 1 sitting, ph: step phase, run: 0..1, t: time, look: [-1..1, -1..1], blink 0..1 */
-export function drawCat(x, W, H, {s, ph, run, t, look, blink, face, night}) {
+export function drawCat(x, W, H, {s, ph, run, t, look, blink, face, night, talk = 0, paw = 0}) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
   const k = H / 158; x.translate(W / 2 + 16 * k * face, H - 7 * k); x.scale(k * face, k); x.lineJoin = x.lineCap = 'round';
   const A = mix(21, 40, run), up = mix(9, 20, run), bob = (1 - s) * (run * 7 * Math.sin(ph * 6.283 + .6) + (1 - run) * 1.4 * Math.sin(ph * 12.57)), arch = (1 - s) * run * 9 * Math.sin(ph * 6.283);
@@ -47,6 +47,7 @@ export function drawCat(x, W, H, {s, ph, run, t, look, blink, face, night}) {
   const legs = [
     {f: P(foot(1, -50), [4, 4], s), a: hip, b: 1}, {f: P(foot(3, 44), [40, 4], s), a: sh, b: 0},
     {f: P(foot(0, -50), [-2, 4], s), a: hip, b: 1}, {f: P(foot(2, 44), [30, 4], s), a: sh, b: 0}];
+  if (paw > .01) { const f = legs[3].f; f[0] = mix(f[0], 66 + 3 * Math.sin(t * 9), paw); f[1] = mix(f[1], 84 + 7 * Math.sin(t * 9 + 1), paw); }
   const near = [], far = [], main = [], hd = [];
   legs.forEach((l, i) => {
     const o = i < 2 ? far : near, L = l.b ? [30, 36] : [27, 33];
@@ -54,7 +55,7 @@ export function drawCat(x, W, H, {s, ph, run, t, look, blink, face, night}) {
     if (l.b && s < .6) { const hock = [mix(knee[0], l.f[0], .55) - 6 * (1 - s), mix(knee[1], l.f[1], .55) + 2]; limb(o, [l.a, knee, hock, l.f], [24, 15, 9, 9]); }
     else if (l.b) limb(o, [[l.f[0] - 16, 5], l.f], [10, 10]);
     else limb(o, [l.a, knee, l.f], [19, 12, 9]);
-    part(o, x => x.ellipse(l.f[0] + 3.5, -l.f[1] + .4, 8, 4.8, 0, 0, 7));
+    if (paw > .3 && i === 3) part(o, x => x.arc(l.f[0] + 1, -l.f[1] - 2, 7.5, 0, 7)); else part(o, x => x.ellipse(l.f[0] + 3.5, -l.f[1] + .4, 8, 4.8, 0, 0, 7));
   });
   part(main, x => smooth(x, body));
   if (s > .3) part(main, x => x.ellipse(hip[0] + 1, -hip[1] - 1, 27 * s, 23 * s, 0, 0, 7));
@@ -84,8 +85,13 @@ export function drawCat(x, W, H, {s, ph, run, t, look, blink, face, night}) {
   /* eyes */
   const open = 1 - blink, eye = night > .4 ? '#ffe45c' : '#ffc81f';
   const E = (ex, w) => { x.fillStyle = eye; x.beginPath(); x.ellipse(hx + ex, hy - .5, w, 6.2 * open + .5, 0, 0, 7); x.fill(); if (open > .4) { x.fillStyle = ink; x.beginPath(); x.ellipse(hx + ex + look[0] * face * 2.3, hy - .5 - look[1] * 1.8, 1.9, 4.6 * open, 0, 0, 7); x.fill(); } };
-  if (turn > .5) { E(-9, 5.4); E(9, 5.4); x.fillStyle = '#e8909a'; x.beginPath(); x.moveTo(hx - 2.6, hy + 7); x.lineTo(hx + 2.6, hy + 7); x.lineTo(hx, hy + 10); x.fill(); }
-  else E(mix(9, 9, turn), 4);
+  if (turn > .5) {
+    E(-9, 5.4); E(9, 5.4); x.fillStyle = '#e8909a'; x.beginPath(); x.moveTo(hx - 2.6, hy + 6); x.lineTo(hx + 2.6, hy + 6); x.lineTo(hx, hy + 8.6); x.fill();
+    if (talk > .04) { x.fillStyle = '#7d1020'; x.strokeStyle = rim; x.lineWidth = 1.3; x.beginPath(); x.ellipse(hx, hy + 11 + talk * 2.2, 3.6 + talk * 1.6, .8 + talk * 4.4, 0, 0, 7); x.stroke(); x.fill(); if (talk > .4) { x.fillStyle = '#f08a96'; x.beginPath(); x.ellipse(hx, hy + 12.6 + talk * 4.4, 2.6, talk * 1.7, 0, 0, 7); x.fill(); } }
+  } else {
+    E(mix(9, 9, turn), 4);
+    if (talk > .06) { x.fillStyle = '#7d1020'; x.strokeStyle = rim; x.lineWidth = 1.2; x.beginPath(); x.ellipse(hx + 17, hy + 9.5, 5, .6 + talk * 3.4, .15, 0, 7); x.stroke(); x.fill(); }
+  }
   /* his crown */
   const cx = hx - mix(1, 0, turn), cy = hy - mix(23, 25, turn);
   x.save(); x.translate(cx, cy); x.rotate(mix(-.10, .05, turn)); x.fillStyle = '#e30a17'; x.strokeStyle = rim; x.lineWidth = 3.4;

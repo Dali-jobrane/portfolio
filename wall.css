@@ -93,7 +93,7 @@ html.held #wall,html.painting #wall{touch-action:none}
 .live #flat{position:fixed;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 @media (orientation:portrait){
-  #hint{inset-inline:14px 70px;font-size:14px;max-width:none}
+  #hint{inset-inline:14px 122px;font-size:14px;max-width:none}
   #bar{height:calc(92px + var(--safe));display:block;padding-inline:0}
   .langs{position:absolute;inset-inline-end:8px;top:calc(4px + var(--safe));padding:0}
   .langs button{min-width:36px;padding:0 6px}
@@ -119,9 +119,42 @@ html.held #wall,html.painting #wall{touch-action:none}
 @media (max-width:380px) and (orientation:portrait){#nav a{font-size:12.5px;padding-inline:3px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 
+/* the cat at the door, holding the question */
+#ask{position:fixed;inset:0;z-index:7;display:grid;place-items:end center;overflow:hidden;background:#0a090a00;transition:background .5s}
+#ask.on{background:#0a090a8c}
+#host{position:relative;width:min(92vw,calc(90svh*1000/1225),600px);aspect-ratio:1000/1225;margin-bottom:max(-1vh,calc((100svh - min(92vw,90svh*1000/1225,600px)*1.225)*.42));transform:translateY(125%) rotate(-5deg);transition:transform .5s cubic-bezier(.5,0,.8,.4)}
+.on>#host{transform:none;transition:transform .85s cubic-bezier(.2,1.35,.4,1)}
+#host img{width:100%;height:100%;display:block}
+#host i{position:absolute;left:34.9%;top:30.4%;width:12.6%;height:11.4%;margin:-5.7% 0 0 -6.3%;margin-top:-6.9%;border-radius:50%;background:#151318;transform:scaleY(0);transform-origin:50% 0;animation:lid 4.6s 1.6s infinite}
+#host i+i{left:53.2%}
+@keyframes lid{0%,3.4%,100%{transform:scaleY(0)}1.2%,2.2%{transform:scaleY(1)}}
+#sign{position:absolute;left:5%;right:17%;top:51.500%;bottom:7.500%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;container-type:inline-size}
+#sign h2{margin:auto 0;font:400 13.500cqw/1.2 Rakkas,serif;color:#fffdf5;text-align:center;white-space:pre-line}
+#sign div{display:flex;gap:3%;width:100%}
+#sign button{flex:1;min-height:max(46px,14cqw);padding:0 6px;font-weight:700;font-size:clamp(15px,4.700cqw,21px);line-height:1.2;background:var(--paper);color:var(--black);clip-path:polygon(1% 6%,22% 0,60% 5%,99% 1%,100% 50%,98.500% 97%,66% 95%,29% 100%,0 95%,1% 46%)}
+#sign #askYes{background:var(--black);color:#fff;flex:1.35}
+#sign button:hover{filter:brightness(1.15)}
+#sign #askYes:hover{background:#2b282c}
+#sign :focus-visible{outline:3px solid #ffc81f;outline-offset:-5px}
+
+/* what the cat says, and how to stop it */
+#say{position:fixed;left:0;top:0;z-index:6;width:max-content;max-width:min(350px,calc(100vw - 24px));pointer-events:none;opacity:0;transition:opacity .2s;filter:drop-shadow(0 3px 5px #0006)}
+#say.on{opacity:1}
+#say p{margin:0;padding:13px 18px 14px;background:#fffdf7;color:var(--black);font-weight:600;font-size:16.500px;line-height:1.5;clip-path:polygon(0 3%,16% 0,44% 2.500%,78% 0,100% 2%,99.400% 48%,100% 98%,71% 100%,38% 98%,11% 100%,.4% 97%,.8% 52%)}
+#say::after{content:"";position:absolute;top:calc(100% - 3px);left:var(--tip,50%);width:26px;height:17px;margin-left:-13px;background:#fffdf7;clip-path:polygon(0 0,100% 0,58% 100%)}
+#say.beside::after{top:38%;left:auto;right:-13px;width:17px;height:24px;margin:0;clip-path:polygon(0 0,100% 58%,0 100%)}
+[dir=rtl] #say.beside::after{right:auto;left:-13px;clip-path:polygon(100% 0,0 58%,100% 100%)}
+#tourBar{position:fixed;inset-inline-start:var(--gut);bottom:calc(13px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:6}
+#tourBar button{min-height:44px;padding:0 16px;background:var(--paper);color:var(--black);font-weight:600;font-size:14.500px;clip-path:polygon(0 6%,14% 0,38% 4%,71% 0,100% 5%,99% 52%,100% 95%,76% 100%,43% 96%,12% 100%,1% 94%,1% 48%)}
+#tourBar #tourGo{background:var(--red);color:#fff}
+.touring #viewClose,.touring #viewBar,.touring #tools,.touring #hint{opacity:0!important;visibility:hidden}
+.viewing #tourGo,.viewing:not(.touring) #tourBar{visibility:hidden}
+@media (pointer:coarse) and (max-width:700px){#tour span{display:none}#tools #tour{width:46px;height:46px;padding:0;justify-content:center}#tour svg{width:24px;height:24px}#say p{font-size:15.500px;padding:11px 16px 12px}}
+@media (orientation:landscape) and (max-height:520px){#say p{font-size:14px;padding:8px 14px 9px}#tourBar{bottom:4px}#tourBar button{min-height:40px}#host{width:min(60vw,calc(97svh*1000/1225));margin-bottom:1svh}#sign h2{font-size:12.500cqw;line-height:1.1}#sign button{min-height:40px;font-size:14px}}
+
 /* without WebGL: the same work on a plain painted wall */
 .flat{background:#e4dfd6}
-.flat #boot,.flat #wall,.flat #track,.flat #tools,.flat #hint,.flat #brand,.flat #view,.flat #ring,.flat #mute,.flat #nav [data-go=brand],.flat #nav [data-go=work]{display:none}
+.flat #boot,.flat #wall,.flat #track,.flat #tools,.flat #ask,.flat #say,.flat #tourBar,.flat #hint,.flat #brand,.flat #view,.flat #ring,.flat #mute,.flat #nav [data-go=brand],.flat #nav [data-go=work]{display:none}
 .flat #bar{position:static;height:auto;display:flex;align-items:center;background:#0c0b0b;color:#fff;--halo:#0000;padding-block:14px}
 .flat #nav{position:static;height:auto;padding:0;justify-content:flex-start;gap:10px;margin:0}
 .flat #nav a:first-child{align-self:center}
