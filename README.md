@@ -28,4 +28,4 @@ Browsers without WebGL, search engines and screen readers get the same content a
 `js/tour.js` asks the visitor at the door (once per visit), then walks the cat along the wall. Add `?tour` to the address to see the question again.
 
 - What it says is in `TOUR` at the end of `js/data.js`, with the length of each recording in seconds.
-- The voice is in `v/` (`language-stop.mp3`). It is an AI voice, made with Supertonic 3 and raised in pitch. Changing a sentence changes the bubble only: the recording has to be made again.
+- The voice is in `v/` (`language-stop.mp3`). It is an AI voice, made with Supertonic 3 (natural male voice, no effects on the pitch). Changing a sentence changes the bubble only: the recording has to be made again.
